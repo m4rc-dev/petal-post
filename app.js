@@ -1107,9 +1107,41 @@ musicBtn.onclick=async()=>{
 }
 window.addEventListener('pagehide',()=>{if(playing)musicBtn.click()})
 
+
+const petalChars='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_'
+function bouquetCode([flowers,tint,paper,form,message,positions,fold,air,greens]){
+ const layout=positions.some(Boolean)
+ const settings=((((tint*5+paper)*3+form)*3+fold)*3+air)*3+greens
+ const header=petalChars[settings>>6]+petalChars[settings&63]+petalChars[flowers.length+(layout?16:0)]
+ const petals=flowers.map(v=>petalChars[Math.floor(v/10)*6+v%10]).join('')
+ const extra=layout?JSON.stringify([message,positions]):message
+ const data=btoa(String.fromCharCode(...new TextEncoder().encode(extra))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ return 'bouquet/'+header+petals+data
+}
+function readBouquet(hash){
+ if(!hash.startsWith('bouquet/'))return JSON.parse(decodeURIComponent(hash))
+ const code=hash.slice(8)
+ if(code.length>8192||!/^[a-zA-Z0-9_-]{4,}$/.test(code))return
+ const value=i=>petalChars.indexOf(code[i])
+ let settings=value(0)*64+value(1)
+ const flags=value(2),count=flags&15
+ if(!count||flags>31||code.length<3+count||settings>=2430)return
+ const take=n=>{const v=settings%n;settings=Math.floor(settings/n);return v}
+ const greens=take(3),air=take(3),fold=take(3),form=take(3),paper=take(5)
+ const flowers=[]
+ for(let i=0;i<count;i++){
+  const v=value(i+3)
+  if(v>=60)return
+  flowers.push(Math.floor(v/6)*10+v%6)
+ }
+ const raw=atob(code.slice(3+count).replaceAll('-','+').replaceAll('_','/'))
+ const extra=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(raw,c=>c.charCodeAt(0)))
+ const [message,positions]=flags&16?JSON.parse(extra):[extra,flowers.map(()=>null)]
+ return [flowers,settings,paper,form,message,positions,fold,air,greens]
+}
 function pack(){return [stems.slice(),color,wrap,shape,note.value,spots,foldStyle,breath,eucalyptus]}
 send.onclick=()=>{
- urlBox.value=location.href.split('#')[0]+'#'+encodeURIComponent(JSON.stringify(pack()));copy.textContent='Copy link';shareBox.showModal()
+ urlBox.value=location.origin+location.pathname+'#'+bouquetCode(pack());copy.textContent='Copy link';shareBox.showModal()
 }
 preview.onclick=()=>{shareBox.close();location.hash=urlBox.value.split('#')[1]}
 let sealFrame=0,sealStart=0,sealLift=null,sealRest=false
@@ -1261,7 +1293,7 @@ function route(){
  cancelAnimationFrame(spin);clearTimeout(timer);cancelAnimationFrame(anim);document.querySelectorAll('.flake').forEach(el=>el.remove())
  document.body.classList.remove('unwrapping');veil.classList.remove('opened');envelope.disabled=false;veil.hidden=true;angle=0;oldGift=false
  let payload
- try{payload=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch{}
+ try{payload=readBouquet(location.hash.slice(1))}catch{}
  let range=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
  if(Array.isArray(payload)&&range(payload[1],6)){
  let [a,b,c,d,e]=payload
