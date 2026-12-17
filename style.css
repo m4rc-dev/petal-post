@@ -21,7 +21,7 @@ nav [aria-pressed=true]{background:white;box-shadow:0 2px 6px #4b24651a;color:#7
 @keyframes fall{to{transform:translate(10vw,110vh) rotate(660deg) rotateY(530deg)}}
 @keyframes appear{from{opacity:0;translate:0 40px}}
 @media(max-width:950px){article{padding:20px}.swatches{gap:9px}.swatches button{width:23px;height:23px}#add{padding:10px}}
-@media(max-width:800px){article{width:min(100%,470px)}canvas{height:35vh}#catalog img{height:43px}#catalog{gap:6px}body:has(#editor:not([hidden])) section{position:sticky;top:-8vh;background:linear-gradient(#efe7ff 80%,transparent);z-index:1;border-radius:24px}main{justify-content:flex-start}article{margin-top:8px}}
+@media(max-width:800px){article{width:min(100%,470px)}canvas{height:35vh}#catalog img{height:43px}#catalog{gap:6px}body:has(#editor:not([hidden])) section{position:relative}main{justify-content:flex-start}article{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .tools{display:flex;align-items:center;justify-content:center;gap:5px;margin:auto;width:max-content;padding:5px;border-radius:32px;background:#ffffffb8;box-shadow:0 4px 18px #70548812;border:1px solid white;color:#624779}
@@ -68,7 +68,7 @@ body:has(#editor[hidden]) :is(#undoBtn,#redoBtn){display:none}
 @media(max-width:800px){
  main{padding-inline:10px;gap:0}
  header{padding:9px 4%}
- body:has(#editor:not([hidden])) section{top:0;background:linear-gradient(160deg,#efe8ff,#f7f0fc);border-radius:0 0 22px 22px;box-shadow:0 8px 12px #53306809;padding-bottom:7px}
+ body:has(#editor:not([hidden])) section{background:linear-gradient(160deg,#efe8ff,#f7f0fc);border-radius:0 0 22px 22px;box-shadow:0 8px 12px #53306809;padding-bottom:7px}
  canvas{height:clamp(175px,31svh,340px);display:block}
  .tools{padding:2px;gap:3px}.tools button{height:34px;width:34px}
  .tools .hint{font-size:13px}
@@ -92,7 +92,7 @@ body:has(#editor[hidden]) :is(#undoBtn,#redoBtn){display:none}
  .row:has(#add){flex-wrap:wrap;justify-content:center}
  #add{width:100%;margin-bottom:8px}
 }
-@media(max-height:520px) and (max-width:800px){body:has(#editor:not([hidden])) section{position:relative}}
+
 
 @media(max-width:800px){
  #send{position:static}
@@ -202,4 +202,27 @@ body.unwrapping #gift{position:relative;z-index:4;opacity:0;transform:none}
  #gift h1{font-size:clamp(27px,6.8vw,32px);line-height:1.1;margin:0}
  #gift #letter{font-size:clamp(23px,5.8vw,27px);line-height:1.28;margin:10px 0 14px}
  #gift .primary{font-size:16px;padding:12px 14px;min-height:44px;margin:0}
+}
+
+/* Mobile builder: keep the whole bouquet above a scrollable controls panel. */
+@media(max-width:800px){
+ main:has(#editor:not([hidden])){
+  --stage:min(105vw,44svh,490px);
+  gap:12px;
+  padding-bottom:max(12px,env(safe-area-inset-bottom));
+ }
+ main:has(#editor:not([hidden])) section > canvas{height:var(--stage)}
+ main:has(#editor:not([hidden])) .tools .hint{white-space:nowrap;max-width:none}
+ #editor{margin-top:0;flex:none}
+}
+@media(max-width:800px) and (min-height:620px){
+ main:has(#editor:not([hidden])) #editor{
+  max-height:calc(100svh - var(--stage) - 74px);
+  overflow-y:auto;
+  scroll-padding-block:16px;
+ }
+ #editor > *{flex-shrink:0}
+}
+@media(max-width:355px){
+ main:has(#editor:not([hidden])) .tools .hint{font-size:11px;padding-inline:3px}
 }
