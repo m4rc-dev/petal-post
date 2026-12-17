@@ -1,0 +1,21 @@
+Adapted GLB flower heads for Petal Post. Sources are CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+Mint
+https://mint.gg/free-3d-models/single-red-rose-stem
+https://mint.gg/free-3d-models/red-rose-flower
+https://mint.gg/free-3d-models/white-tulip-flower
+https://mint.gg/free-3d-models/yellow-gerbera-daisy-pot
+https://mint.gg/free-3d-models/yellow-sunflower
+https://mint.gg/free-3d-models/pink-lily-flower
+https://mint.gg/free-3d-models/pink-peony-flower
+Innerscene
+https://www.innerscene.com/tools/library/3d-parts/lavender-in-terracotta-pot-small-94ffab96
+Changes include extracting blooms from full plants, aligning and resizing meshes, optimizing textures, and applying interactive color variants.
+
+Wrapping assets
+Grab3D Rose Bouquet - separated and fitted paper and tissue
+https://grab3d.com/models/props/rose-bouquet/
+ambientCG Paper 001 - paper surface texture
+https://ambientcg.com/view?id=Paper001
+Mint Gold Ribbon Bow - reshaped and recolored satin bow
+https://mint.gg/free-3d-models/gold-ribbon-bow

@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Petal Post · Visits</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#553c68,#1d1932);color:#fff6ff;font:16px system-ui;padding:18px}
+main{width:min(100%,690px);background:#2a2440;padding:clamp(20px,5vw,46px);border:1px solid #ffffff26;border-radius:32px;box-shadow:0 26px 80px #12081d55}
+h1{font:normal 40px Georgia;margin:24px 0}b{color:#d4afff;font: bold 23px Georgia}p,small{color:#d9cbe7;line-height:1.6}
+input,button{font:inherit;padding:14px;border-radius:15px;border:1px solid #ffffff42;color:white;background:#403554}input{width:100%;margin:10px 0}button{background:#8451bc;cursor:pointer;font-weight:bold;margin:6px 4px 0 0}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:20px 0}div{padding:18px;background:#3c3253;border-radius:18px}strong{display:block;font:34px Georgia;color:#ffbbd4;margin-top:12px;overflow-wrap:anywhere}
+</style>
+<main><b>✿ Petal Post</b><h1>Site visits</h1>
+<form><label>Owner password<input type="password" required autocomplete="current-password"></label><button>View dashboard</button></form>
+<section hidden><small></small><article><div>Visitors today<strong></strong></div><div>Views today<strong></strong></div><div>All-time views<strong></strong></div></article>
+<p>Visitors are estimated from browsers with local storage. Views include repeat loads and gift openings on fresh page loads.</p><button id="refresh">Refresh</button><button id="lock">Lock</button></section><p role="status"></p></main>
+<script>
+const form=document.querySelector('form'),panel=document.querySelector('section'),statusLine=document.querySelector('[role=status]'),input=document.querySelector('input')
+let password=''
+async function show(){
+ statusLine.textContent='Loading…'
+ try{
+ const r=await fetch('/api/stats',{headers:{Authorization:'Bearer '+password},cache:'no-store',redirect:'error'})
+ if(!r.ok)throw Error(r.status===401?'Incorrect password.':r.status===503?'Set up the Vercel environment variables first.':'Unable to load visits. Check Redis and try again.')
+ const d=await r.json()
+ document.querySelector('small').textContent=d.date+' · Manila time'
+ document.querySelectorAll('strong').forEach((el,i)=>el.textContent=[d.visitors,d.today,d.total][i].toLocaleString())
+ form.hidden=true;panel.hidden=false;statusLine.textContent=''
+ }catch(e){statusLine.textContent=e.message}
+}
+form.onsubmit=e=>{e.preventDefault();password=input.value;input.value='';show()}
+document.querySelector('#refresh').onclick=show
+document.querySelector('#lock').onclick=()=>location.reload()
+</script></html>
