@@ -1141,7 +1141,7 @@ function readBouquet(hash){
 }
 function pack(){return [stems.slice(),color,wrap,shape,note.value,spots,foldStyle,breath,eucalyptus]}
 send.onclick=()=>{
- urlBox.value=location.origin+location.pathname+'#'+bouquetCode(pack());copy.textContent='Copy link';shareBox.showModal()
+ urlBox.value=location.origin+'/gift.html#'+bouquetCode(pack());copy.textContent='Copy link';shareBox.showModal()
 }
 preview.onclick=()=>{shareBox.close();location.hash=urlBox.value.split('#')[1]}
 let sealFrame=0,sealStart=0,sealLift=null,sealRest=false
