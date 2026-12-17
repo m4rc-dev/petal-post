@@ -186,3 +186,20 @@ body.unwrapping main section{animation:raiseFlowers .9s 1.25s cubic-bezier(.2,.7
 body.unwrapping #gift{position:relative;z-index:4;opacity:0;transform:none}
 #gift .forYou{position:absolute;left:0;right:0;top:10%;text-align:center;font:normal clamp(23px,4vw,36px) Caveat,cursive;color:#89405e;pointer-events:none}
 @media(prefers-reduced-motion:reduce){body.unwrapping #gift{opacity:1}}
+
+/* Give the finished bouquet its own mobile framing, including the reveal. */
+@media(max-width:800px){
+ main:has(#editor[hidden]) section > canvas{
+   height:min(108vw,clamp(260px,51svh,520px));
+ }
+ main #gift{
+   width:min(92%,410px);
+   padding:16px 20px;
+   margin:16px auto 24px;
+   border-radius:26px;
+   transform:rotate(-1deg);
+ }
+ #gift h1{font-size:clamp(27px,6.8vw,32px);line-height:1.1;margin:0}
+ #gift #letter{font-size:clamp(23px,5.8vw,27px);line-height:1.28;margin:10px 0 14px}
+ #gift .primary{font-size:16px;padding:12px 14px;min-height:44px;margin:0}
+}
