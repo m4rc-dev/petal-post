@@ -1110,13 +1110,21 @@ window.addEventListener('pagehide',()=>{if(playing)musicBtn.click()})
 
 const petalChars='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_'
 function bouquetCode([flowers,tint,paper,form,message,positions,fold,air,greens]){
- const layout=positions.some(Boolean)
+ // Flag 32 stores a 15-bit presence mask, then three signed hundredths per moved flower.
+ const digits=(n,size)=>Array.from({length:size},(_,i)=>petalChars[(n>>(6*i))&63]).join('')
+ let mask=0,coords=''
+ positions.forEach((point,i)=>{
+  if(!point)return
+  mask|=1<<i
+  const packed=point.reduce((n,x)=>n*1024+Math.round(x*100)+512,0)
+  coords+=digits(packed,5)
+ })
  const settings=((((tint*5+paper)*3+form)*3+fold)*3+air)*3+greens
- const header=petalChars[settings>>6]+petalChars[settings&63]+petalChars[flowers.length+(layout?16:0)]
+ const header=petalChars[settings>>6]+petalChars[settings&63]+petalChars[flowers.length+(mask?32:0)]
  const petals=flowers.map(v=>petalChars[Math.floor(v/10)*6+v%10]).join('')
- const extra=layout?JSON.stringify([message,positions]):message
- const data=btoa(String.fromCharCode(...new TextEncoder().encode(extra))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
- return 'bouquet/'+header+petals+data
+ const layout=mask?digits(mask,3)+coords:''
+ const data=btoa(String.fromCharCode(...new TextEncoder().encode(message))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ return 'bouquet/'+header+petals+layout+data
 }
 function readBouquet(hash){
  if(!hash.startsWith('bouquet/'))return JSON.parse(decodeURIComponent(hash))
@@ -1125,7 +1133,7 @@ function readBouquet(hash){
  const value=i=>petalChars.indexOf(code[i])
  let settings=value(0)*64+value(1)
  const flags=value(2),count=flags&15
- if(!count||flags>31||code.length<3+count||settings>=2430)return
+ if(!count||flags>47||code.length<3+count||settings>=2430)return
  const take=n=>{const v=settings%n;settings=Math.floor(settings/n);return v}
  const greens=take(3),air=take(3),fold=take(3),form=take(3),paper=take(5)
  const flowers=[]
@@ -1134,16 +1142,32 @@ function readBouquet(hash){
   if(v>=60)return
   flowers.push(Math.floor(v/6)*10+v%6)
  }
- const raw=atob(code.slice(3+count).replaceAll('-','+').replaceAll('_','/'))
+ let offset=3+count
+ const spots=flowers.map(()=>null)
+ if(flags&32){
+  const number=size=>{
+   let n=0
+   for(let i=0;i<size;i++)n+=value(offset++)*2**(6*i)
+   return n
+  }
+  const mask=number(3)
+  if(mask<=0||mask>=2**count)return
+  for(let i=0;i<count;i++)if(mask&(1<<i)){
+   const n=number(5)
+   if(offset>code.length)return
+   spots[i]=[20,10,0].map(shift=>(((n>>shift)&1023)-512)/100)
+  }
+ }
+ const raw=atob(code.slice(offset).replaceAll('-','+').replaceAll('_','/'))
  const extra=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(raw,c=>c.charCodeAt(0)))
- const [message,positions]=flags&16?JSON.parse(extra):[extra,flowers.map(()=>null)]
+ const [message,positions]=flags&16?JSON.parse(extra):[extra,spots]
  return [flowers,settings,paper,form,message,positions,fold,air,greens]
 }
 function pack(){return [stems.slice(),color,wrap,shape,note.value,spots,foldStyle,breath,eucalyptus]}
 send.onclick=()=>{
- urlBox.value=location.origin+'/gift.html?bouquet='+bouquetCode(pack()).slice(8);copy.textContent='Copy link';shareBox.showModal()
+ urlBox.value=location.origin+'/gift.html#'+bouquetCode(pack());copy.textContent='Copy link';shareBox.showModal()
 }
-preview.onclick=()=>{shareBox.close();location.hash='bouquet/'+new URL(urlBox.value).searchParams.get('bouquet')}
+preview.onclick=()=>{shareBox.close();location.hash=new URL(urlBox.value).hash}
 let sealFrame=0,sealStart=0,sealLift=null,sealRest=false
 function resetSeal(){
  cancelAnimationFrame(sealFrame)
