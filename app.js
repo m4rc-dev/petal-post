@@ -1141,9 +1141,9 @@ function readBouquet(hash){
 }
 function pack(){return [stems.slice(),color,wrap,shape,note.value,spots,foldStyle,breath,eucalyptus]}
 send.onclick=()=>{
- urlBox.value=location.origin+'/gift.html#'+bouquetCode(pack());copy.textContent='Copy link';shareBox.showModal()
+ urlBox.value=location.origin+'/gift.html?bouquet='+bouquetCode(pack()).slice(8);copy.textContent='Copy link';shareBox.showModal()
 }
-preview.onclick=()=>{shareBox.close();location.hash=urlBox.value.split('#')[1]}
+preview.onclick=()=>{shareBox.close();location.hash='bouquet/'+new URL(urlBox.value).searchParams.get('bouquet')}
 let sealFrame=0,sealStart=0,sealLift=null,sealRest=false
 function resetSeal(){
  cancelAnimationFrame(sealFrame)
@@ -1285,7 +1285,20 @@ function writeLetter(departure){
 }
 window.addEventListener('resize',perchHeart)
 window.addEventListener('scroll',perchHeart,true)
+function giftData(url){
+ const code=url.searchParams.get('bouquet')
+ return url.hash.slice(1)||(code?'bouquet/'+code:'')
+}
+const incompleteGift=document.getElementById('incompleteGift')
+incompleteGift.oncancel=()=>location.replace('/')
+function returnToBuilder(){
+ if(location.pathname==='/gift.html'||location.search){
+  history.replaceState(null,'','/')
+  route()
+ }else location.hash=''
+}
 function route(){
+ if(incompleteGift.open)incompleteGift.close()
  clearLetter()
  gift.querySelector('.forYou')?.remove()
  resetSeal();stopTrip()
@@ -1293,7 +1306,7 @@ function route(){
  cancelAnimationFrame(spin);clearTimeout(timer);cancelAnimationFrame(anim);document.querySelectorAll('.flake').forEach(el=>el.remove())
  document.body.classList.remove('unwrapping');veil.classList.remove('opened');envelope.disabled=false;veil.hidden=true;angle=0;oldGift=false
  let payload
- try{payload=readBouquet(location.hash.slice(1))}catch{}
+ try{payload=readBouquet(giftData(new URL(location.href)))}catch{}
  let range=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
  if(Array.isArray(payload)&&range(payload[1],6)){
  let [a,b,c,d,e]=payload
@@ -1309,6 +1322,11 @@ function route(){
  letter.append(heart)
  editor.hidden=gift.hidden=true;veil.hidden=false;scrollTo(0,0);greetGift();return
  }
+ }
+ if(location.pathname==='/gift.html'||location.hash.startsWith('#bouquet/')||new URLSearchParams(location.search).has('bouquet')){
+  editor.hidden=gift.hidden=true
+  incompleteGift.showModal()
+  return
  }
  if(draft){[stems,color,wrap,shape,ids,spots,foldStyle,breath,eucalyptus]=draft;draft=null;note.oninput()}
  editor.hidden=false;gift.hidden=true;tabPage(0);resetScene();resize();refresh(-3);scrollTo(0,0)

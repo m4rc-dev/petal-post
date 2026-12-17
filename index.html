@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Petal Post • A bouquet for two</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!doctype html><html lang=en><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta name=viewport content="width=device-width, initial-scale=1"><title>Petal Post • A bouquet for two</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Choose your flowers, wrap a 3D bouquet, and send it with a personal love note.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Petal Post">
@@ -96,12 +96,17 @@ body:not(.night) .bee-glint{background:#eaa12c}
 <div class=pane hidden><div class=row><label for=note>Love note</label><small id=count>0 / 240</small></div><textarea id=note maxlength=240 placeholder="Write something sweet…"></textarea><p>Your note appears when they open the envelope.</p></div>
 <div id=warning role=status></div>
 <button class=primary id=send><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M2 10 22 2l-8 20-4-9zM10 13 22 2"/></svg>Send bouquet</button></article>
-<article hidden id=gift><h1>Just for <em>you</em></h1><p id=letter></p><button class=primary onclick="location.hash=''">Send flowers back</button></article></main>
+<article hidden id=gift><h1>Just for <em>you</em></h1><p id=letter></p><button class=primary onclick="returnToBuilder()">Send flowers back</button></article></main>
 <dialog id=help><button class=close onclick="help.close()" aria-label=Close>×</button><h2>How it works</h2><p>Drag a flower from the picker onto the bouquet, or choose a color and tap Add. Drag any bloom to reposition it. Tap a bloom in the bouquet or choose Arrange to edit, move or remove it. Drag the background to rotate. Use Undo and Redo below the bouquet, or press Ctrl+Z and Ctrl+Shift+Z.</p><p>Music starts only when you press Play. Day and night themes are saved on this device.</p><p>Choose your wrapping and add a note, then tap Send bouquet and share the link with your partner. Anyone with the link and site access can read the note.</p><button class=primary onclick="help.close()">Got it</button></dialog>
-<dialog id=shareBox><button class=close onclick="shareBox.close()" aria-label=Close>×</button><h2>Ready to send</h2><p><strong>Anyone with this link can see your bouquet and read your love note.</strong> Share it only with people you trust.</p><input readonly id=urlBox aria-label="Bouquet link" onclick="this.select()"><button class=primary id=copy>Copy link</button><br><button style="margin:auto" id=preview>Preview gift</button></dialog>
+<dialog id=shareBox><button class=close onclick="shareBox.close()" aria-label=Close>×</button><h2>Ready to send</h2><p><strong>Anyone with this link can see your bouquet and read your love note.</strong> Share it only with people you trust. The link contains your note and may appear in server logs.</p><input readonly id=urlBox aria-label="Bouquet link" onclick="this.select()"><button class=primary id=copy>Copy link</button><br><button style="margin:auto" id=preview>Preview gift</button></dialog>
 
 <dialog id=presets><button class=close onclick="presets.close()" aria-label=Close>×</button><h2>Presets</h2><p>Choose a mix or start with an empty wrap.</p><div class=options id=mixes></div><button class=link id=empty>Start from scratch</button></dialog>
 <dialog id=editBox><button class=close onclick="editBox.close()" aria-label=Close>×</button><h2 id=editTitle></h2><p id=editMeaning></p><div class=swatches id=recolor></div><strong>Swap with another flower</strong><div id=places></div><div class=row><button class=link id=removeBtn>Remove flower</button><button id=done onclick="editBox.close()">Done</button></div></dialog>
+<dialog id="incompleteGift" aria-labelledby="missingTitle">
+<h2 id="missingTitle">The gift link is incomplete</h2>
+<p>Open the full link in the message instead of the preview card. If it still doesn't open, ask the sender to copy and resend the bouquet link.</p>
+<a href="/">Create a bouquet</a>
+</dialog>
 <div id=veil hidden>
 <h1>Someone sent you <em>flowers.</em></h1>
 <button id=envelope aria-label="Open envelope" aria-describedby="openHint">
@@ -191,7 +196,7 @@ body:not(.night) .bee-glint{background:#eaa12c}
 <b class="lid"><svg viewBox="0 0 400 240" aria-hidden="true"><defs><linearGradient id="flapPaper" x2="0" y2="1"><stop stop-color="#fff1e8"/><stop offset="1" stop-color="#ffc6cf"/></linearGradient></defs><path fill="url(#flapPaper)" d="M0 8Q0 0 8 0H392Q400 0 400 8L215 143Q200 155 185 143Z"/><path fill="none" stroke="#d39862" d="M10 5L200 142 390 5"/><path stroke="#fff9da" fill="none" d="M12 3L200 138 388 3"/></svg></b>
 <b class="wax"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffdfac" d="M20 34C17 30 3 22 4 13C5 4 15 3 20 11C25 3 35 4 36 13C37 22 23 30 20 34Z"/></svg></b>
 </button><p id=openHint>Tap the seal to open</p></div>
-<script src="three.js?v=glb8"></script><script src="app.js?v=gift29"></script></html>
+<script src="three.js?v=glb8"></script><script src="app.js?v=mobile30"></script></html>
 
 
 
